@@ -45,7 +45,7 @@ export default function TaskDetailScreen() {
   async function handleDelete() {
     if (!task) return;
     await deleteTask(task.id);
-    setTask(null);
+    router.back();
   }
 
   function formatDate(isoString: string) {

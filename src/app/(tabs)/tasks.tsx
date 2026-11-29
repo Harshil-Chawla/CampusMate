@@ -13,7 +13,7 @@ import {
   ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { useTheme } from "@/context/ThemeContext";
 import Header from "@/components/Header";
@@ -123,6 +123,7 @@ export default function TasksScreen() {
             dueDate={item.dueDate}
             onToggle={() => handleToggle(item.id)}
             onDelete={() => handleDelete(item.id)}
+            onPress={() => router.push({ pathname: "/task/[id]", params: { id: item.id } })}
           />
         )}
         ListEmptyComponent={
