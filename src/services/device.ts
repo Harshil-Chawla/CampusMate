@@ -1,6 +1,7 @@
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
+import * as Haptics from "expo-haptics";
 import { Platform } from "react-native";
 
 export async function pickProfileImage(): Promise<string | null> {
@@ -52,4 +53,8 @@ export async function scheduleTaskReminder(title: string): Promise<string> {
       channelId: "tasks",
     },
   });
+}
+
+export async function taskCompletedHaptic(): Promise<void> {
+  await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 }

@@ -17,6 +17,7 @@ import { Colors, Spacing, BorderRadius } from "@/constants/theme";
 import Header from "@/components/Header";
 import CustomButton from "@/components/CustomButton";
 import TaskCard from "@/components/TaskCard";
+import { taskCompletedHaptic } from "@/services/device";
 import {
   Task,
   getTasks,
@@ -56,8 +57,13 @@ export default function TasksScreen() {
   }
 
   async function handleToggle(id: string) {
+    const task = tasks.find((item) => item.id === id);
     const updated = await toggleTask(id);
     setTasks(updated);
+
+    if (task && !task.completed) {
+      await taskCompletedHaptic();
+    }
   }
 
   async function handleDelete(id: string) {
