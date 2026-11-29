@@ -1,16 +1,24 @@
 import { useState, useCallback } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams, Stack, useFocusEffect } from "expo-router";
+import { router, useLocalSearchParams, Stack, useFocusEffect } from "expo-router";
 import { Colors, Spacing, BorderRadius } from "@/constants/theme";
 import CustomButton from "@/components/CustomButton";
 import TaskReminderButton from "@/components/TaskReminderButton";
 import { Task, getTasks, toggleTask, deleteTask } from "@/services/storage";
 import { taskCompletedHaptic } from "@/services/device";
+import { useAndroidBackHandler } from "@/hooks/useAndroidBackHandler";
 
 export default function TaskDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [task, setTask] = useState<Task | null>(null);
+
+  useAndroidBackHandler(
+    useCallback(() => {
+      router.back();
+      return true;
+    }, [])
+  );
 
   useFocusEffect(
     useCallback(() => {
