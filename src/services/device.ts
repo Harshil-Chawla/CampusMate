@@ -1,8 +1,16 @@
+/**
+ * Device API Service
+ * Handles native device capabilities: camera, location, notifications, haptics.
+ * Each function manages its own permission requests.
+ */
+
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
 import * as Haptics from "expo-haptics";
-import { Platform } from "react-native";
+import { Platform, Linking } from "react-native";
+
+// ─── IMAGE PICKER ─────────────────────────────────────────────
 
 export async function pickProfileImage(): Promise<string | null> {
   const result = await ImagePicker.launchImageLibraryAsync({
@@ -12,20 +20,40 @@ export async function pickProfileImage(): Promise<string | null> {
     quality: 0.7,
   });
 
-  return result.canceled ? null : result.assets[0].uri;
+  if (result.canceled) {
+    return null;
+  }
+
+  return result.assets[0].uri;
 }
+
+// ─── DEVICE LOCATION ──────────────────────────────────────────
 
 export async function getCurrentLocation() {
   const permission = await Location.requestForegroundPermissionsAsync();
+
   if (!permission.granted) {
-    throw new Error("Location permission was denied.");
+    if (!permission.canAskAgain) {
+      throw new Error(
+        "Location permission is disabled. Enable it in your device settings."
+      );
+    }
+    throw new Error(
+      "Location permission is required to access your current location."
+    );
   }
 
   const location = await Location.getCurrentPositionAsync({
     accuracy: Location.Accuracy.Balanced,
   });
-  return { latitude: location.coords.latitude, longitude: location.coords.longitude };
+
+  return {
+    latitude: location.coords.latitude,
+    longitude: location.coords.longitude,
+  };
 }
+
+// ─── LOCAL NOTIFICATIONS ──────────────────────────────────────
 
 export async function requestNotificationPermission(): Promise<boolean> {
   if (Platform.OS === "android") {
@@ -36,25 +64,46 @@ export async function requestNotificationPermission(): Promise<boolean> {
   }
 
   const current = await Notifications.getPermissionsAsync();
-  if (current.granted) return true;
-  return (await Notifications.requestPermissionsAsync()).granted;
+
+  if (current.granted) {
+    return true;
+  }
+
+  const requested = await Notifications.requestPermissionsAsync();
+  return requested.granted;
 }
 
 export async function scheduleTaskReminder(title: string): Promise<string> {
-  if (!(await requestNotificationPermission())) {
+  const allowed = await requestNotificationPermission();
+
+  if (!allowed) {
     throw new Error("Notification permission was denied.");
   }
 
-  return Notifications.scheduleNotificationAsync({
-    content: { title: "CampusMate task reminder", body: title, sound: true },
+  const id = await Notifications.scheduleNotificationAsync({
+    content: {
+      title: "CampusMate task reminder",
+      body: title,
+      sound: true,
+    },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds: 10,
       channelId: "tasks",
     },
   });
+
+  return id;
 }
 
-export async function taskCompletedHaptic(): Promise<void> {
+// ─── HAPTIC FEEDBACK ──────────────────────────────────────────
+
+export async function taskCompletedHaptic() {
   await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+}
+
+// ─── DEVICE SETTINGS ──────────────────────────────────────────
+
+export async function openDeviceSettings() {
+  await Linking.openSettings();
 }

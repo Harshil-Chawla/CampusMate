@@ -7,7 +7,9 @@
     "icon": "./assets/images/icon.png",
     "scheme": "campusmate",
     "userInterfaceStyle": "automatic",
-    "ios": { "icon": "./assets/expo.icon" },
+    "ios": {
+      "icon": "./assets/expo.icon"
+    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -17,14 +19,38 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": { "output": "server", "favicon": "./assets/images/favicon.png" },
+    "web": {
+      "output": "server",
+      "favicon": "./assets/images/favicon.png"
+    },
     "plugins": [
       "expo-router",
-      ["expo-splash-screen", { "backgroundColor": "#208AEF", "image": "./assets/images/splash-icon.png", "imageWidth": 76 }],
-      ["expo-image-picker", { "photosPermission": "Allow CampusMate to access your photos so you can choose a profile picture.", "microphonePermission": false }],
-      ["expo-location", { "locationWhenInUsePermission": "Allow CampusMate to use your location while you use the app." }],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#208AEF",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow CampusMate to access your photos so you can choose a profile picture.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow CampusMate to use your location while you use the app."
+        }
+      ],
       "expo-notifications"
     ],
-    "experiments": { "typedRoutes": true, "reactCompiler": true }
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
   }
 }
