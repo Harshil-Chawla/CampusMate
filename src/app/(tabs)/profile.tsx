@@ -15,6 +15,7 @@ import { Spacing, BorderRadius } from "@/constants/theme";
 import { useTheme } from "@/context/ThemeContext";
 import Header from "@/components/Header";
 import CustomButton from "@/components/CustomButton";
+import PlatformCard from "@/components/PlatformCard";
 import {
   pickProfileImage,
   getCurrentLocation,
@@ -118,6 +119,10 @@ export default function ProfileScreen() {
             <Text style={{ color: colors.text }}>Dark Mode</Text>
             <Switch value={mode === "dark"} onValueChange={toggleTheme} trackColor={{ false: "#94A3B8", true: colors.primary }} />
           </View>
+        </View>
+
+        <View style={styles.platformCardContainer}>
+          <PlatformCard />
         </View>
 
         {/* Device Features */}
@@ -268,4 +273,5 @@ const styles = StyleSheet.create({
   appearanceCard: { marginHorizontal: Spacing.md, marginTop: Spacing.md, padding: Spacing.md, borderRadius: BorderRadius.md, borderWidth: 1 },
   appearanceTitle: { fontSize: 17, fontWeight: "700" },
   appearanceRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: Spacing.md },
+  platformCardContainer: { marginHorizontal: Spacing.md },
 });
