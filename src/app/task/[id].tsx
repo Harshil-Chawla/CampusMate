@@ -2,7 +2,8 @@ import { useState, useCallback } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams, Stack, useFocusEffect } from "expo-router";
-import { Colors, Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing, BorderRadius } from "@/constants/theme";
+import { useTheme } from "@/context/ThemeContext";
 import CustomButton from "@/components/CustomButton";
 import TaskReminderButton from "@/components/TaskReminderButton";
 import { Task, getTasks, toggleTask, deleteTask } from "@/services/storage";
@@ -12,6 +13,7 @@ import { useAndroidBackHandler } from "@/hooks/useAndroidBackHandler";
 export default function TaskDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [task, setTask] = useState<Task | null>(null);
+  const { colors } = useTheme();
 
   useAndroidBackHandler(
     useCallback(() => {
@@ -62,11 +64,11 @@ export default function TaskDetailScreen() {
   return (
     <>
       <Stack.Screen options={{ title: task?.title ?? "Task Details", headerShown: true }} />
-      <SafeAreaView style={styles.safeArea} edges={["bottom"]}>
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={["bottom"]}>
         <ScrollView style={styles.container}>
           {task ? (
             <>
-              <View style={styles.card}>
+              <View style={[styles.card, { backgroundColor: colors.card }]}>
                 <View style={styles.statusRow}>
                   <Text style={styles.statusEmoji}>
                     {task.completed ? "✅" : "⬜"}
@@ -74,19 +76,27 @@ export default function TaskDetailScreen() {
                   <Text
                     style={[
                       styles.statusText,
-                      { color: task.completed ? Colors.light.success : Colors.light.warning },
+                      { color: task.completed ? colors.success : colors.warning },
                     ]}
                   >
                     {task.completed ? "Completed" : "Pending"}
                   </Text>
                 </View>
-                <Text style={styles.taskTitle}>{task.title}</Text>
+                <Text style={[styles.taskTitle, { color: colors.text }]}>{task.title}</Text>
               </View>
 
-              <View style={styles.infoCard}>
-                <InfoRow label="Due Date" value={`📅 ${task.dueDate}`} />
-                <InfoRow label="Created" value={formatDate(task.createdAt)} />
-                <InfoRow label="ID" value={task.id} />
+              <View style={[styles.infoCard, { backgroundColor: colors.card }]}>
+                <InfoRow
+                  label="Due Date"
+                  value={`📅 ${task.dueDate}`}
+                  colors={colors}
+                />
+                <InfoRow
+                  label="Created"
+                  value={formatDate(task.createdAt)}
+                  colors={colors}
+                />
+                <InfoRow label="ID" value={task.id} colors={colors} />
               </View>
 
               <View style={styles.actions}>
@@ -108,8 +118,8 @@ export default function TaskDetailScreen() {
           ) : (
             <View style={styles.emptyState}>
               <Text style={styles.emptyEmoji}>🔍</Text>
-              <Text style={styles.emptyText}>Task not found</Text>
-              <Text style={styles.emptySubtext}>
+              <Text style={[styles.emptyText, { color: colors.text }]}>Task not found</Text>
+              <Text style={[styles.emptySubtext, { color: colors.textSecondary }]}>
                 This task may have been deleted.
               </Text>
             </View>
@@ -120,11 +130,19 @@ export default function TaskDetailScreen() {
   );
 }
 
-function InfoRow({ label, value }: { label: string; value: string }) {
+function InfoRow({
+  label,
+  value,
+  colors,
+}: {
+  label: string;
+  value: string;
+  colors: ReturnType<typeof useTheme>["colors"];
+}) {
   return (
-    <View style={styles.infoRow}>
-      <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={styles.infoValue}>{value}</Text>
+    <View style={[styles.infoRow, { borderBottomColor: colors.border }]}>
+      <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>{label}</Text>
+      <Text style={[styles.infoValue, { color: colors.text }]}>{value}</Text>
     </View>
   );
 }
@@ -132,14 +150,12 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.light.background,
   },
   container: {
     flex: 1,
     padding: Spacing.md,
   },
   card: {
-    backgroundColor: Colors.light.card,
     borderRadius: BorderRadius.md,
     padding: Spacing.lg,
     marginBottom: Spacing.md,
@@ -167,10 +183,8 @@ const styles = StyleSheet.create({
   taskTitle: {
     fontSize: 22,
     fontWeight: "700",
-    color: Colors.light.text,
   },
   infoCard: {
-    backgroundColor: Colors.light.card,
     borderRadius: BorderRadius.md,
     padding: Spacing.md,
     marginBottom: Spacing.lg,
@@ -181,16 +195,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: Spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.light.border,
   },
   infoLabel: {
     fontSize: 14,
-    color: Colors.light.textSecondary,
     fontWeight: "500",
   },
   infoValue: {
     fontSize: 14,
-    color: Colors.light.text,
     fontWeight: "600",
     maxWidth: "60%",
     textAlign: "right",
@@ -209,11 +220,9 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 20,
     fontWeight: "700",
-    color: Colors.light.text,
   },
   emptySubtext: {
     fontSize: 14,
-    color: Colors.light.textSecondary,
     marginTop: Spacing.xs,
   },
 });

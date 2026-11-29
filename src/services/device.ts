@@ -7,6 +7,7 @@
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
+import { AndroidImportance } from "expo-notifications";
 import * as Haptics from "expo-haptics";
 import { Platform, Linking } from "react-native";
 
@@ -59,7 +60,7 @@ export async function requestNotificationPermission(): Promise<boolean> {
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("tasks", {
       name: "Task reminders",
-      importance: Notifications.AndroidImportance.DEFAULT,
+      importance: AndroidImportance.DEFAULT,
     });
   }
 

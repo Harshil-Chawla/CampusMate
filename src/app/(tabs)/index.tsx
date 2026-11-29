@@ -113,7 +113,7 @@ export default function HomeScreen() {
             </Text>
             <Text style={[styles.emptySubtext, { color: colors.textSecondary }]}>
               {tasks.length === 0
-                ? 'Go to Tasks to add your first one!'
+                ? "Go to Tasks to add your first one!"
                 : "Great job completing your tasks!"}
             </Text>
           </View>
