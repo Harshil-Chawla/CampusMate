@@ -11,6 +11,7 @@ import {
   Platform,
   Alert,
   ScrollView,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
@@ -34,6 +35,8 @@ export default function TasksScreen() {
   const [modalVisible, setModalVisible] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newDueDate, setNewDueDate] = useState("Today");
+  // ─── Action lifecycle state ────────────────────────────────
+  const [isSaving, setIsSaving] = useState(false);
 
   // Load tasks every time the screen comes into focus
   useFocusEffect(
@@ -52,11 +55,18 @@ export default function TasksScreen() {
       Alert.alert("Error", "Please enter a task title.");
       return;
     }
-    await addTask(newTitle.trim(), newDueDate);
-    setNewTitle("");
-    setNewDueDate("Today");
-    setModalVisible(false);
-    await loadTasks();
+    setIsSaving(true);
+    try {
+      await addTask(newTitle.trim(), newDueDate);
+      setNewTitle("");
+      setNewDueDate("Today");
+      setModalVisible(false);
+      await loadTasks();
+    } catch {
+      Alert.alert("Error", "Failed to save task. Please try again.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   async function handleToggle(id: string) {
@@ -195,9 +205,17 @@ export default function TasksScreen() {
                   setModalVisible(false);
                 }}
                 variant="secondary"
+                disabled={isSaving}
               />
               <View style={{ width: Spacing.sm }} />
-              <CustomButton title="Add Task" onPress={handleAddTask} variant="primary" />
+              {isSaving ? (
+                <View style={[styles.savingIndicator, { backgroundColor: colors.primary }]}>
+                  <ActivityIndicator color="#ffffff" size="small" />
+                  <Text style={styles.savingText}>Saving…</Text>
+                </View>
+              ) : (
+                <CustomButton title="Add Task" onPress={handleAddTask} variant="primary" />
+              )}
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -309,5 +327,18 @@ const styles = StyleSheet.create({
   modalButtons: {
     flexDirection: "row",
     justifyContent: "center",
+  },
+  savingIndicator: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: Spacing.sm + 4,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: BorderRadius.md,
+    gap: Spacing.sm,
+  },
+  savingText: {
+    color: "#ffffff",
+    fontSize: 16,
+    fontWeight: "600",
   },
 });
