@@ -6,13 +6,16 @@ import { Colors, Spacing, BorderRadius } from "@/constants/theme";
 import Header from "@/components/Header";
 import CustomButton from "@/components/CustomButton";
 import { getCurrentLocation, pickProfileImage } from "@/services/device";
-import { loadProfileImage, saveProfileImage } from "@/services/profileStorage";
+import { loadLocation, loadProfileImage, saveLocation, saveProfileImage } from "@/services/profileStorage";
 
 export default function ProfileScreen() {
   const [image, setImage] = useState<string | null>(null);
   const [location, setLocation] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  useFocusEffect(useCallback(() => { loadProfileImage().then(setImage); }, []));
+  useFocusEffect(useCallback(() => {
+    loadProfileImage().then(setImage);
+    loadLocation().then(setLocation);
+  }, []));
 
   async function handlePickImage() {
     try {
@@ -30,7 +33,9 @@ export default function ProfileScreen() {
     try {
       setLoading(true);
       const coords = await getCurrentLocation();
-      setLocation(`${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`);
+      const formatted = `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`;
+      await saveLocation(formatted);
+      setLocation(formatted);
     } catch (error) {
       Alert.alert("Location unavailable", error instanceof Error ? error.message : "Try again.");
     } finally {
