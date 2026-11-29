@@ -13,7 +13,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
-import { Colors, Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing, BorderRadius } from "@/constants/theme";
+import { useTheme } from "@/context/ThemeContext";
 import Header from "@/components/Header";
 import CustomButton from "@/components/CustomButton";
 import TaskCard from "@/components/TaskCard";
@@ -27,6 +28,7 @@ import {
 } from "@/services/storage";
 
 export default function TasksScreen() {
+  const { colors } = useTheme();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
   const [newTitle, setNewTitle] = useState("");
@@ -85,17 +87,17 @@ export default function TasksScreen() {
   const progress = totalCount > 0 ? completedCount / totalCount : 0;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <Header title="Tasks" subtitle={`${completedCount}/${totalCount} completed`} />
 
       {/* Progress Bar */}
       <View style={styles.progressContainer}>
-        <View style={styles.progressBar}>
+        <View style={[styles.progressBar, { backgroundColor: colors.border }]}>
           <View
-            style={[styles.progressFill, { width: `${progress * 100}%` }]}
+            style={[styles.progressFill, { width: `${progress * 100}%`, backgroundColor: colors.success }]}
           />
         </View>
-        <Text style={styles.progressText}>{Math.round(progress * 100)}%</Text>
+        <Text style={[styles.progressText, { color: colors.success }]}>{Math.round(progress * 100)}%</Text>
       </View>
 
       {/* Add Task Button */}
@@ -125,8 +127,8 @@ export default function TasksScreen() {
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <Text style={styles.emptyEmoji}>🎉</Text>
-            <Text style={styles.emptyText}>No tasks yet!</Text>
-            <Text style={styles.emptySubtext}>
+            <Text style={[styles.emptyText, { color: colors.text }]}>No tasks yet!</Text>
+            <Text style={[styles.emptySubtext, { color: colors.textSecondary }]}>
               Tap the button above to add your first task.
             </Text>
           </View>
@@ -144,34 +146,34 @@ export default function TasksScreen() {
           behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={styles.modalOverlay}
         >
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>New Task</Text>
+          <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>New Task</Text>
 
-            <Text style={styles.inputLabel}>Task Title</Text>
+            <Text style={[styles.inputLabel, { color: colors.text }]}>Task Title</Text>
             <TextInput
               style={styles.input}
               placeholder="e.g. Complete assignment"
-              placeholderTextColor={Colors.light.textSecondary}
+              placeholderTextColor={colors.textSecondary}
               value={newTitle}
               onChangeText={setNewTitle}
               autoFocus
             />
 
-            <Text style={styles.inputLabel}>Due Date</Text>
+            <Text style={[styles.inputLabel, { color: colors.text }]}>Due Date</Text>
             <View style={styles.dueDateRow}>
               {["Today", "Tomorrow", "This Week", "Later"].map((date) => (
                 <TouchableOpacity
                   key={date}
                   style={[
                     styles.dueDateChip,
-                    newDueDate === date && styles.dueDateChipActive,
+                    { backgroundColor: newDueDate === date ? colors.primary : colors.background, borderColor: newDueDate === date ? colors.primary : colors.border },
                   ]}
                   onPress={() => setNewDueDate(date)}
                 >
                   <Text
                     style={[
                       styles.dueDateChipText,
-                      newDueDate === date && styles.dueDateChipTextActive,
+                    { color: newDueDate === date ? "#ffffff" : colors.textSecondary },
                     ]}
                   >
                     {date}
@@ -202,7 +204,6 @@ export default function TasksScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.light.background,
   },
   progressContainer: {
     flexDirection: "row",
@@ -214,19 +215,16 @@ const styles = StyleSheet.create({
   progressBar: {
     flex: 1,
     height: 8,
-    backgroundColor: Colors.light.border,
     borderRadius: BorderRadius.sm,
     overflow: "hidden",
   },
   progressFill: {
     height: "100%",
-    backgroundColor: Colors.light.success,
     borderRadius: BorderRadius.sm,
   },
   progressText: {
     fontSize: 14,
     fontWeight: "600",
-    color: Colors.light.success,
     minWidth: 40,
     textAlign: "right",
   },
@@ -250,11 +248,9 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 18,
     fontWeight: "600",
-    color: Colors.light.text,
   },
   emptySubtext: {
     fontSize: 14,
-    color: Colors.light.textSecondary,
     marginTop: Spacing.xs,
     textAlign: "center",
   },
@@ -265,7 +261,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.5)",
   },
   modalContent: {
-    backgroundColor: Colors.light.card,
     borderTopLeftRadius: BorderRadius.xl,
     borderTopRightRadius: BorderRadius.xl,
     padding: Spacing.lg,
@@ -274,25 +269,20 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 22,
     fontWeight: "700",
-    color: Colors.light.text,
     marginBottom: Spacing.lg,
     textAlign: "center",
   },
   inputLabel: {
     fontSize: 14,
     fontWeight: "600",
-    color: Colors.light.text,
     marginBottom: Spacing.xs,
   },
   input: {
-    backgroundColor: Colors.light.background,
     borderRadius: BorderRadius.md,
     padding: Spacing.md,
     fontSize: 16,
-    color: Colors.light.text,
     marginBottom: Spacing.md,
     borderWidth: 1,
-    borderColor: Colors.light.border,
   },
   dueDateRow: {
     flexDirection: "row",
@@ -304,21 +294,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: BorderRadius.full,
-    backgroundColor: Colors.light.background,
-    borderWidth: 1,
-    borderColor: Colors.light.border,
   },
   dueDateChipActive: {
-    backgroundColor: Colors.light.primary,
-    borderColor: Colors.light.primary,
   },
   dueDateChipText: {
     fontSize: 13,
-    color: Colors.light.textSecondary,
     fontWeight: "500",
-  },
-  dueDateChipTextActive: {
-    color: "#ffffff",
   },
   modalButtons: {
     flexDirection: "row",

@@ -7,10 +7,12 @@ import {
   ScrollView,
   Alert,
   ActivityIndicator,
+  Switch,
 } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Colors, Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing, BorderRadius } from "@/constants/theme";
+import { useTheme } from "@/context/ThemeContext";
 import Header from "@/components/Header";
 import CustomButton from "@/components/CustomButton";
 import {
@@ -27,6 +29,7 @@ import {
 } from "@/services/profileStorage";
 
 export default function ProfileScreen() {
+  const { mode, colors, toggleTheme } = useTheme();
   const [image, setImage] = useState<string | null>(null);
   const [location, setLocation] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -87,21 +90,21 @@ export default function ProfileScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <ScrollView showsVerticalScrollIndicator={false}>
         <Header title="Profile" subtitle="Your CampusMate account" />
 
         {/* Profile Card */}
-        <View style={styles.profileCard}>
+        <View style={[styles.profileCard, { backgroundColor: colors.card }]}>
           {image ? (
             <Image source={{ uri: image }} style={styles.avatar} />
           ) : (
-            <View style={styles.avatarPlaceholder}>
+            <View style={[styles.avatarPlaceholder, { backgroundColor: colors.primaryLight }]}>
               <Text style={styles.avatarText}>👤</Text>
             </View>
           )}
-          <Text style={styles.name}>CampusMate Student</Text>
-          <Text style={styles.email}>student@campus.edu</Text>
+          <Text style={[styles.name, { color: colors.text }]}>CampusMate Student</Text>
+          <Text style={[styles.email, { color: colors.textSecondary }]}>student@campus.edu</Text>
           <CustomButton
             title="📸 Choose Profile Picture"
             onPress={handlePickImage}
@@ -109,19 +112,27 @@ export default function ProfileScreen() {
           />
         </View>
 
+        <View style={[styles.appearanceCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.appearanceTitle, { color: colors.text }]}>Appearance</Text>
+          <View style={styles.appearanceRow}>
+            <Text style={{ color: colors.text }}>Dark Mode</Text>
+            <Switch value={mode === "dark"} onValueChange={toggleTheme} trackColor={{ false: "#94A3B8", true: colors.primary }} />
+          </View>
+        </View>
+
         {/* Device Features */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Device Features</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Device Features</Text>
 
           {/* Location */}
-          <View style={styles.featureCard}>
+          <View style={[styles.featureCard, { backgroundColor: colors.card }]}>
             <Text style={styles.featureEmoji}>📍</Text>
             <View style={styles.featureContent}>
-              <Text style={styles.featureTitle}>Location</Text>
+              <Text style={[styles.featureTitle, { color: colors.text }]}>Location</Text>
               {location ? (
-                <Text style={styles.featureValue}>📌 {location}</Text>
+                <Text style={[styles.featureValue, { color: colors.primary }]}>📌 {location}</Text>
               ) : (
-                <Text style={styles.featureSubtext}>
+                <Text style={[styles.featureSubtext, { color: colors.textSecondary }]}>
                   Tap to get your current location
                 </Text>
               )}
@@ -132,14 +143,14 @@ export default function ProfileScreen() {
             onPress={handleLocation}
             variant="primary"
           />
-          {loading && <ActivityIndicator style={styles.loader} color={Colors.light.primary} />}
+          {loading && <ActivityIndicator style={styles.loader} color={colors.primary} />}
 
           {/* Notifications */}
-          <View style={[styles.featureCard, { marginTop: Spacing.md }]}>
+          <View style={[styles.featureCard, { marginTop: Spacing.md, backgroundColor: colors.card }]}>
             <Text style={styles.featureEmoji}>🔔</Text>
             <View style={styles.featureContent}>
-              <Text style={styles.featureTitle}>Notifications</Text>
-              <Text style={styles.featureSubtext}>
+              <Text style={[styles.featureTitle, { color: colors.text }]}>Notifications</Text>
+              <Text style={[styles.featureSubtext, { color: colors.textSecondary }]}>
                 Test a local notification reminder
               </Text>
             </View>
@@ -151,11 +162,11 @@ export default function ProfileScreen() {
           />
 
           {/* Settings */}
-          <View style={[styles.featureCard, { marginTop: Spacing.md }]}>
+          <View style={[styles.featureCard, { marginTop: Spacing.md, backgroundColor: colors.card }]}>
             <Text style={styles.featureEmoji}>⚙️</Text>
             <View style={styles.featureContent}>
-              <Text style={styles.featureTitle}>Settings</Text>
-              <Text style={styles.featureSubtext}>
+              <Text style={[styles.featureTitle, { color: colors.text }]}>Settings</Text>
+              <Text style={[styles.featureSubtext, { color: colors.textSecondary }]}>
                 Open device settings for permissions
               </Text>
             </View>
@@ -174,11 +185,9 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.light.background,
   },
   profileCard: {
     alignItems: "center",
-    backgroundColor: Colors.light.card,
     marginHorizontal: Spacing.md,
     padding: Spacing.lg,
     borderRadius: BorderRadius.lg,
@@ -198,7 +207,6 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: Colors.light.primaryLight,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -208,11 +216,9 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 22,
     fontWeight: "bold",
-    color: Colors.light.text,
   },
   email: {
     fontSize: 14,
-    color: Colors.light.textSecondary,
   },
   section: {
     marginTop: Spacing.lg,
@@ -222,13 +228,11 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: Colors.light.text,
     marginBottom: Spacing.sm,
   },
   featureCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.light.card,
     borderRadius: BorderRadius.md,
     padding: Spacing.md,
     marginBottom: Spacing.sm,
@@ -248,20 +252,20 @@ const styles = StyleSheet.create({
   featureTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: Colors.light.text,
   },
   featureSubtext: {
     fontSize: 12,
-    color: Colors.light.textSecondary,
     marginTop: 2,
   },
   featureValue: {
     fontSize: 13,
-    color: Colors.light.primary,
     fontWeight: "500",
     marginTop: 2,
   },
   loader: {
     marginTop: Spacing.sm,
   },
+  appearanceCard: { marginHorizontal: Spacing.md, marginTop: Spacing.md, padding: Spacing.md, borderRadius: BorderRadius.md, borderWidth: 1 },
+  appearanceTitle: { fontSize: 17, fontWeight: "700" },
+  appearanceRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: Spacing.md },
 });

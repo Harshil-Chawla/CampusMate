@@ -1,21 +1,23 @@
 import { Tabs } from "expo-router";
 import { Platform, Text } from "react-native";
-import { Colors, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/context/ThemeContext";
 
 function TabBarIcon({ name }: { name: string; color: string }) {
   return <Text style={{ fontSize: 22 }}>{name}</Text>;
 }
 
 export default function TabLayout() {
+  const { colors } = useTheme();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: Colors.light.primary,
-        tabBarInactiveTintColor: Colors.light.tabBarInactive,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.tabBarInactive,
         tabBarStyle: {
-          backgroundColor: Colors.light.tabBar,
-          borderTopColor: Colors.light.border,
+          backgroundColor: colors.tabBar,
+          borderTopColor: colors.border,
           height: Platform.OS === "ios" ? 88 : 64,
           paddingBottom: Platform.OS === "ios" ? 28 : Spacing.sm,
           paddingTop: Spacing.sm,
@@ -30,28 +32,28 @@ export default function TabLayout() {
         name="index"
         options={{
           title: "Home",
-          tabBarIcon: ({ color }) => <TabBarIcon name="🏠" color={color} />,
+          tabBarIcon: () => <TabBarIcon name="🏠" color="" />,
         }}
       />
       <Tabs.Screen
         name="tasks"
         options={{
           title: "Tasks",
-          tabBarIcon: ({ color }) => <TabBarIcon name="✅" color={color} />,
+          tabBarIcon: () => <TabBarIcon name="✅" color="" />,
         }}
       />
       <Tabs.Screen
         name="notes"
         options={{
           title: "Notes",
-          tabBarIcon: ({ color }) => <TabBarIcon name="📝" color={color} />,
+          tabBarIcon: () => <TabBarIcon name="📝" color="" />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: "Profile",
-          tabBarIcon: ({ color }) => <TabBarIcon name="👤" color={color} />,
+          tabBarIcon: () => <TabBarIcon name="👤" color="" />,
         }}
       />
     </Tabs>

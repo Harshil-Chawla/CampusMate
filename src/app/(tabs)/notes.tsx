@@ -13,7 +13,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
-import { Colors, Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing, BorderRadius } from "@/constants/theme";
+import { useTheme } from "@/context/ThemeContext";
 import Header from "@/components/Header";
 import CustomButton from "@/components/CustomButton";
 import {
@@ -25,6 +26,7 @@ import {
 } from "@/services/storage";
 
 export default function NotesScreen() {
+  const { colors } = useTheme();
   const [notes, setNotes] = useState<Note[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
   const [editingNote, setEditingNote] = useState<Note | null>(null);
@@ -98,7 +100,7 @@ export default function NotesScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <Header title="Notes" subtitle={`${notes.length} note${notes.length !== 1 ? "s" : ""}`} />
 
       {/* Add Note Button */}
@@ -118,12 +120,12 @@ export default function NotesScreen() {
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
           <TouchableOpacity
-            style={styles.noteCard}
+            style={[styles.noteCard, { backgroundColor: colors.card }]}
             onPress={() => openEditModal(item)}
             activeOpacity={0.7}
           >
             <View style={styles.noteHeader}>
-              <Text style={styles.noteTitle} numberOfLines={1}>
+              <Text style={[styles.noteTitle, { color: colors.text }]} numberOfLines={1}>
                 {item.title}
               </Text>
               <TouchableOpacity
@@ -134,11 +136,11 @@ export default function NotesScreen() {
               </TouchableOpacity>
             </View>
             {item.content ? (
-              <Text style={styles.noteContent} numberOfLines={3}>
+              <Text style={[styles.noteContent, { color: colors.textSecondary }]} numberOfLines={3}>
                 {item.content}
               </Text>
             ) : null}
-            <Text style={styles.noteDate}>
+            <Text style={[styles.noteDate, { color: colors.textSecondary }]}>
               {editingNote?.id === item.id ? "Editing..." : formatDate(item.updatedAt)}
             </Text>
           </TouchableOpacity>
@@ -146,8 +148,8 @@ export default function NotesScreen() {
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <Text style={styles.emptyEmoji}>📝</Text>
-            <Text style={styles.emptyTitle}>No notes yet</Text>
-            <Text style={styles.emptySubtext}>
+            <Text style={[styles.emptyTitle, { color: colors.text }]}>No notes yet</Text>
+            <Text style={[styles.emptySubtext, { color: colors.textSecondary }]}>
               Create your first note to start organizing your thoughts.
             </Text>
           </View>
@@ -165,26 +167,26 @@ export default function NotesScreen() {
           behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={styles.modalOverlay}
         >
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>
+          <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>
               {editingNote ? "Edit Note" : "New Note"}
             </Text>
 
-            <Text style={styles.inputLabel}>Title</Text>
+            <Text style={[styles.inputLabel, { color: colors.text }]}>Title</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }]}
               placeholder="Note title"
-              placeholderTextColor={Colors.light.textSecondary}
+              placeholderTextColor={colors.textSecondary}
               value={noteTitle}
               onChangeText={setNoteTitle}
               autoFocus
             />
 
-            <Text style={styles.inputLabel}>Content</Text>
+            <Text style={[styles.inputLabel, { color: colors.text }]}>Content</Text>
             <TextInput
-              style={[styles.input, styles.contentInput]}
+              style={[styles.input, styles.contentInput, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }]}
               placeholder="Write your note here..."
-              placeholderTextColor={Colors.light.textSecondary}
+              placeholderTextColor={colors.textSecondary}
               value={noteContent}
               onChangeText={setNoteContent}
               multiline
@@ -219,7 +221,6 @@ export default function NotesScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.light.background,
   },
   buttonContainer: {
     paddingHorizontal: Spacing.md,
@@ -230,7 +231,6 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.xl,
   },
   noteCard: {
-    backgroundColor: Colors.light.card,
     borderRadius: BorderRadius.md,
     padding: Spacing.md,
     marginBottom: Spacing.sm,
@@ -249,7 +249,6 @@ const styles = StyleSheet.create({
   noteTitle: {
     fontSize: 17,
     fontWeight: "600",
-    color: Colors.light.text,
     flex: 1,
     marginRight: Spacing.sm,
   },
@@ -258,13 +257,11 @@ const styles = StyleSheet.create({
   },
   noteContent: {
     fontSize: 14,
-    color: Colors.light.textSecondary,
     lineHeight: 20,
     marginBottom: Spacing.sm,
   },
   noteDate: {
     fontSize: 12,
-    color: Colors.light.textSecondary,
   },
   emptyState: {
     flex: 1,
@@ -279,12 +276,10 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: Colors.light.text,
     marginBottom: Spacing.xs,
   },
   emptySubtext: {
     fontSize: 14,
-    color: Colors.light.textSecondary,
     textAlign: "center",
     paddingHorizontal: Spacing.xl,
   },
@@ -295,7 +290,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.5)",
   },
   modalContent: {
-    backgroundColor: Colors.light.card,
     borderTopLeftRadius: BorderRadius.xl,
     borderTopRightRadius: BorderRadius.xl,
     padding: Spacing.lg,
@@ -305,25 +299,20 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 22,
     fontWeight: "700",
-    color: Colors.light.text,
     marginBottom: Spacing.lg,
     textAlign: "center",
   },
   inputLabel: {
     fontSize: 14,
     fontWeight: "600",
-    color: Colors.light.text,
     marginBottom: Spacing.xs,
   },
   input: {
-    backgroundColor: Colors.light.background,
     borderRadius: BorderRadius.md,
     padding: Spacing.md,
     fontSize: 16,
-    color: Colors.light.text,
     marginBottom: Spacing.md,
     borderWidth: 1,
-    borderColor: Colors.light.border,
   },
   contentInput: {
     minHeight: 120,

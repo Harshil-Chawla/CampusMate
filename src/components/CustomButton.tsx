@@ -1,5 +1,6 @@
 import { TouchableOpacity, Text, StyleSheet, ViewStyle, TextStyle } from "react-native";
-import { Colors, Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing, BorderRadius } from "@/constants/theme";
+import { useTheme } from "@/context/ThemeContext";
 
 interface CustomButtonProps {
   title: string;
@@ -14,20 +15,19 @@ export default function CustomButton({
   variant = "primary",
   disabled = false,
 }: CustomButtonProps) {
+  const { colors } = useTheme();
   const buttonStyle: ViewStyle[] = [
     styles.button,
-    variant === "primary" && styles.primaryButton,
-    variant === "secondary" && styles.secondaryButton,
-    variant === "danger" && styles.dangerButton,
-    disabled && styles.disabledButton,
+    { backgroundColor: variant === "primary" ? colors.primary : variant === "secondary" ? colors.primaryLight : variant === "danger" ? colors.danger : colors.border },
+    disabled && { backgroundColor: colors.border },
   ].filter(Boolean) as ViewStyle[];
 
   const textStyle: TextStyle[] = [
     styles.text,
     variant === "primary" && styles.primaryText,
-    variant === "secondary" && styles.secondaryText,
+    variant === "secondary" && { color: colors.primary },
     variant === "danger" && styles.dangerText,
-    disabled && styles.disabledText,
+    disabled && { color: colors.textSecondary },
   ].filter(Boolean) as TextStyle[];
 
   return (
@@ -50,18 +50,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  primaryButton: {
-    backgroundColor: Colors.light.primary,
-  },
-  secondaryButton: {
-    backgroundColor: Colors.light.primaryLight,
-  },
-  dangerButton: {
-    backgroundColor: Colors.light.danger,
-  },
-  disabledButton: {
-    backgroundColor: Colors.light.border,
-  },
   text: {
     fontSize: 16,
     fontWeight: "600",
@@ -69,13 +57,7 @@ const styles = StyleSheet.create({
   primaryText: {
     color: "#ffffff",
   },
-  secondaryText: {
-    color: Colors.light.primary,
-  },
   dangerText: {
     color: "#ffffff",
-  },
-  disabledText: {
-    color: Colors.light.textSecondary,
   },
 });

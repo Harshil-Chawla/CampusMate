@@ -38,6 +38,11 @@ export const Colors = {
   },
 } as const;
 
+export const lightTheme = Colors.light;
+export const darkTheme = Colors.dark;
+export type ThemeColors = { [K in keyof typeof lightTheme]: string };
+export type ThemeMode = "light" | "dark";
+
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({

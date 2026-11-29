@@ -2,12 +2,14 @@ import { useState, useCallback } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useFocusEffect } from "expo-router";
-import { Colors, Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing, BorderRadius } from "@/constants/theme";
+import { useTheme } from "@/context/ThemeContext";
 import Header from "@/components/Header";
 import { getTasks, getNotes, Task, Note } from "@/services/storage";
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
 
@@ -36,14 +38,14 @@ export default function HomeScreen() {
   const todayTasks = tasks.filter((t) => t.dueDate === "Today" && !t.completed);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <Header title="CampusMate" subtitle="Your campus companion" />
 
         {/* Greeting */}
         <View style={styles.greetingContainer}>
-          <Text style={styles.greeting}>Good {getGreeting()}! 👋</Text>
-          <Text style={styles.date}>{dateString}</Text>
+          <Text style={[styles.greeting, { color: colors.text }]}>Good {getGreeting()}! 👋</Text>
+          <Text style={[styles.date, { color: colors.textSecondary }]}>{dateString}</Text>
         </View>
 
         {/* Quick Stats — now live */}
@@ -51,62 +53,65 @@ export default function HomeScreen() {
           <StatCard
             title="Tasks"
             value={String(tasks.length)}
-            color={Colors.light.primary}
+            color={colors.primary}
+            colors={colors}
             emoji="📋"
           />
           <StatCard
             title="Completed"
             value={String(completedCount)}
-            color={Colors.light.success}
+            color={colors.success}
+            colors={colors}
             emoji="✅"
           />
           <StatCard
             title="Notes"
             value={String(notes.length)}
-            color={Colors.light.accent}
+            color={colors.accent}
+            colors={colors}
             emoji="📝"
           />
         </View>
 
         {/* Quick Actions */}
-        <Text style={styles.sectionTitle}>Quick Actions</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Quick Actions</Text>
         <View style={styles.actionsContainer}>
           <ActionCard
             title="Add Task"
             emoji="➕"
-            color={Colors.light.primary}
+            color={colors.primary}
             onPress={() => router.push("/tasks")}
           />
           <ActionCard
             title="New Note"
             emoji="📄"
-            color={Colors.light.accent}
+            color={colors.accent}
             onPress={() => router.push("/notes")}
           />
           <ActionCard
             title="My Profile"
             emoji="👤"
-            color={Colors.light.success}
+            color={colors.success}
             onPress={() => router.push("/profile")}
           />
         </View>
 
         {/* Today's Tasks — now live */}
-        <Text style={styles.sectionTitle}>Today's Tasks</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Today's Tasks</Text>
         {todayTasks.length > 0 ? (
           todayTasks.map((task) => (
-            <View key={task.id} style={styles.todayTaskCard}>
+            <View key={task.id} style={[styles.todayTaskCard, { backgroundColor: colors.card }]}>
               <Text style={styles.todayTaskEmoji}>⬜</Text>
-              <Text style={styles.todayTaskTitle}>{task.title}</Text>
+              <Text style={[styles.todayTaskTitle, { color: colors.text }]}>{task.title}</Text>
             </View>
           ))
         ) : (
-          <View style={styles.emptyState}>
+          <View style={[styles.emptyState, { backgroundColor: colors.card }]}>
             <Text style={styles.emptyEmoji}>🎯</Text>
-            <Text style={styles.emptyText}>
+            <Text style={[styles.emptyText, { color: colors.text }]}>
               {tasks.length === 0 ? "No tasks yet" : "All caught up for today!"}
             </Text>
-            <Text style={styles.emptySubtext}>
+            <Text style={[styles.emptySubtext, { color: colors.textSecondary }]}>
               {tasks.length === 0
                 ? 'Go to Tasks to add your first one!'
                 : "Great job completing your tasks!"}
@@ -130,17 +135,19 @@ function StatCard({
   value,
   color,
   emoji,
+  colors,
 }: {
   title: string;
   value: string;
   color: string;
   emoji: string;
+  colors: { card: string; text: string; textSecondary: string };
 }) {
   return (
-    <View style={[styles.statCard, { borderLeftColor: color }]}>
+    <View style={[styles.statCard, { borderLeftColor: color, backgroundColor: colors.card }]}>
       <Text style={styles.statEmoji}>{emoji}</Text>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statTitle}>{title}</Text>
+      <Text style={[styles.statValue, { color: colors.text }]}>{value}</Text>
+      <Text style={[styles.statTitle, { color: colors.textSecondary }]}>{title}</Text>
     </View>
   );
 }
@@ -171,7 +178,6 @@ function ActionCard({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.light.background,
   },
   container: {
     flex: 1,
@@ -183,11 +189,9 @@ const styles = StyleSheet.create({
   greeting: {
     fontSize: 28,
     fontWeight: "bold",
-    color: Colors.light.text,
   },
   date: {
     fontSize: 14,
-    color: Colors.light.textSecondary,
     marginTop: Spacing.xs,
   },
   statsContainer: {
@@ -197,7 +201,6 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: Colors.light.card,
     borderRadius: BorderRadius.md,
     padding: Spacing.md,
     borderLeftWidth: 4,
@@ -215,17 +218,14 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 24,
     fontWeight: "bold",
-    color: Colors.light.text,
   },
   statTitle: {
     fontSize: 12,
-    color: Colors.light.textSecondary,
     marginTop: 2,
   },
   sectionTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: Colors.light.text,
     marginBottom: Spacing.sm,
   },
   actionsContainer: {
@@ -251,7 +251,6 @@ const styles = StyleSheet.create({
   todayTaskCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.light.card,
     borderRadius: BorderRadius.md,
     padding: Spacing.md,
     marginBottom: Spacing.sm,
@@ -267,12 +266,10 @@ const styles = StyleSheet.create({
   },
   todayTaskTitle: {
     fontSize: 15,
-    color: Colors.light.text,
     fontWeight: "500",
     flex: 1,
   },
   emptyState: {
-    backgroundColor: Colors.light.card,
     borderRadius: BorderRadius.lg,
     padding: Spacing.xl,
     alignItems: "center",
@@ -285,11 +282,9 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 16,
     fontWeight: "600",
-    color: Colors.light.text,
   },
   emptySubtext: {
     fontSize: 13,
-    color: Colors.light.textSecondary,
     marginTop: Spacing.xs,
   },
 });

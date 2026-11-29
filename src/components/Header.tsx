@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet } from "react-native";
-import { Colors, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/context/ThemeContext";
 
 interface HeaderProps {
   title: string;
@@ -7,10 +8,11 @@ interface HeaderProps {
 }
 
 export default function Header({ title, subtitle }: HeaderProps) {
+  const { colors } = useTheme();
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
-      {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+      <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+      {subtitle && <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text>}
     </View>
   );
 }
@@ -24,11 +26,9 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: "800",
-    color: Colors.light.text,
   },
   subtitle: {
     fontSize: 14,
-    color: Colors.light.textSecondary,
     marginTop: 2,
   },
 });

@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet, TouchableOpacity, ViewStyle } from "react-native";
-import { Colors, Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing, BorderRadius } from "@/constants/theme";
+import { useTheme } from "@/context/ThemeContext";
 
 interface TaskCardProps {
   title: string;
@@ -18,9 +19,10 @@ export default function TaskCard({
   onDelete,
   onPress,
 }: TaskCardProps) {
+  const { colors } = useTheme();
   return (
     <TouchableOpacity
-      style={[styles.card, completed && styles.cardCompleted]}
+      style={[styles.card, { backgroundColor: colors.card }, completed && styles.cardCompleted]}
       onPress={onPress}
       activeOpacity={0.7}
     >
@@ -29,8 +31,8 @@ export default function TaskCard({
       </TouchableOpacity>
 
       <View style={styles.content}>
-        <Text style={[styles.title, completed && styles.titleCompleted]}>{title}</Text>
-        {dueDate && <Text style={styles.dueDate}>📅 {dueDate}</Text>}
+        <Text style={[styles.title, { color: colors.text }, completed && [styles.titleCompleted, { color: colors.textSecondary }]]}>{title}</Text>
+        {dueDate && <Text style={[styles.dueDate, { color: colors.textSecondary }]}>📅 {dueDate}</Text>}
       </View>
 
       <TouchableOpacity onPress={onDelete} style={styles.deleteButton}>
@@ -44,7 +46,6 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.light.card,
     borderRadius: BorderRadius.md,
     padding: Spacing.md,
     marginBottom: Spacing.sm,
@@ -70,15 +71,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: "500",
-    color: Colors.light.text,
   },
   titleCompleted: {
     textDecorationLine: "line-through",
-    color: Colors.light.textSecondary,
   },
   dueDate: {
     fontSize: 12,
-    color: Colors.light.textSecondary,
     marginTop: 2,
   },
   deleteButton: {
