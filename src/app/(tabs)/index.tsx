@@ -97,7 +97,7 @@ export default function HomeScreen() {
         </View>
 
         {/* Today's Tasks — now live */}
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Today's Tasks</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>{"Today's Tasks"}</Text>
         {todayTasks.length > 0 ? (
           todayTasks.map((task) => (
             <View key={task.id} style={[styles.todayTaskCard, { backgroundColor: colors.card }]}>
