@@ -1,5 +1,4 @@
-import { useState, useCallback } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
+import { useState, useCallback, useEffect } from "react";import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useFocusEffect } from "expo-router";
 import { Spacing, BorderRadius } from "@/constants/theme";
@@ -7,11 +6,55 @@ import { useTheme } from "@/context/ThemeContext";
 import Header from "@/components/Header";
 import { getTasks, getNotes, Task, Note } from "@/services/storage";
 
+// ─── Remote data type ─────────────────────────────────────────
+interface DailyQuote {
+  quote: string;
+  author: string;
+}
+
 export default function HomeScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
+
+  // ─── Remote: Daily Motivation ─────────────────────────────
+  const [quote, setQuote] = useState<DailyQuote | null>(null);
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
+
+  const fetchDailyQuote = useCallback(async () => {
+    setQuoteLoading(true);
+    setQuoteError(null);
+    try {
+      const response = await fetch("https://dummyjson.com/quotes/random");
+      if (!response.ok) throw new Error(`Server error: ${response.status}`);
+      const data = (await response.json()) as { quote: string; author: string };
+      setQuote({ quote: data.quote, author: data.author });
+    } catch (err) {
+      setQuoteError(err instanceof Error ? err.message : "Failed to load quote.");
+    } finally {
+      setQuoteLoading(false);
+    }
+  }, []);
+
+  // Fetch daily motivation quote from public API on mount
+  useEffect(() => {
+    (async () => {
+      setQuoteLoading(true);
+      setQuoteError(null);
+      try {
+        const response = await fetch("https://dummyjson.com/quotes/random");
+        if (!response.ok) throw new Error(`Server error: ${response.status}`);
+        const data = (await response.json()) as { quote: string; author: string };
+        setQuote({ quote: data.quote, author: data.author });
+      } catch (err) {
+        setQuoteError(err instanceof Error ? err.message : "Failed to load quote.");
+      } finally {
+        setQuoteLoading(false);
+      }
+    })();
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -94,6 +137,31 @@ export default function HomeScreen() {
             color={colors.success}
             onPress={() => router.push("/profile")}
           />
+        </View>
+
+        {/* Daily Motivation — remote fetch with loading + error states */}
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Daily Motivation</Text>
+        <View style={[styles.quoteCard, { backgroundColor: colors.card, borderLeftColor: colors.accent }]}>
+          {quoteLoading ? (
+            <ActivityIndicator color={colors.accent} />
+          ) : quoteError ? (
+            <View style={styles.quoteError}>
+              <Text style={[styles.quoteErrorText, { color: colors.danger }]}>
+                ⚠️ {quoteError}
+              </Text>
+              <TouchableOpacity
+                style={[styles.retryButton, { backgroundColor: colors.accent }]}
+                onPress={fetchDailyQuote}
+              >
+                <Text style={styles.retryText}>Retry</Text>
+              </TouchableOpacity>
+            </View>
+          ) : quote ? (
+            <>
+              <Text style={[styles.quoteText, { color: colors.text }]}>{`"${quote.quote}"`}</Text>
+              <Text style={[styles.quoteAuthor, { color: colors.textSecondary }]}>— {quote.author}</Text>
+            </>
+          ) : null}
         </View>
 
         {/* Today's Tasks — now live */}
@@ -286,5 +354,47 @@ const styles = StyleSheet.create({
   emptySubtext: {
     fontSize: 13,
     marginTop: Spacing.xs,
+  },
+  quoteCard: {
+    borderRadius: BorderRadius.md,
+    padding: Spacing.md,
+    marginBottom: Spacing.lg,
+    borderLeftWidth: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 1,
+    minHeight: 64,
+    justifyContent: "center",
+  },
+  quoteText: {
+    fontSize: 15,
+    fontStyle: "italic",
+    lineHeight: 22,
+    marginBottom: Spacing.xs,
+  },
+  quoteAuthor: {
+    fontSize: 13,
+    fontWeight: "600",
+    textAlign: "right",
+  },
+  quoteError: {
+    alignItems: "center",
+    gap: Spacing.sm,
+  },
+  quoteErrorText: {
+    fontSize: 13,
+    textAlign: "center",
+  },
+  retryButton: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    borderRadius: BorderRadius.sm,
+  },
+  retryText: {
+    color: "#ffffff",
+    fontSize: 13,
+    fontWeight: "600",
   },
 });
