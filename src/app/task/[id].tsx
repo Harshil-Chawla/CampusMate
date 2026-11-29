@@ -100,7 +100,7 @@ export default function TaskDetailScreen() {
               </View>
 
               <View style={styles.actions}>
-                <TaskReminderButton title={task.title} />
+                <TaskReminderButton title={task.title} taskId={task.id} />
                 <View style={{ height: Spacing.sm }} />
                 <CustomButton
                   title={task.completed ? "Mark Incomplete" : "Mark Complete"}

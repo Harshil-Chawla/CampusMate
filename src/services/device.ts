@@ -74,7 +74,7 @@ export async function requestNotificationPermission(): Promise<boolean> {
   return requested.granted;
 }
 
-export async function scheduleTaskReminder(title: string): Promise<string> {
+export async function scheduleTaskReminder(title: string, taskId?: string): Promise<string> {
   const allowed = await requestNotificationPermission();
 
   if (!allowed) {
@@ -86,6 +86,8 @@ export async function scheduleTaskReminder(title: string): Promise<string> {
       title: "CampusMate task reminder",
       body: title,
       sound: true,
+      // Pass taskId so the tap handler can deep-link to the right screen
+      data: { taskId: taskId ?? null },
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
