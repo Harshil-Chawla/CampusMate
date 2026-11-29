@@ -21,7 +21,8 @@
     "plugins": [
       "expo-router",
       ["expo-splash-screen", { "backgroundColor": "#208AEF", "image": "./assets/images/splash-icon.png", "imageWidth": 76 }],
-      ["expo-image-picker", { "photosPermission": "Allow CampusMate to access your photos so you can choose a profile picture.", "microphonePermission": false }]
+      ["expo-image-picker", { "photosPermission": "Allow CampusMate to access your photos so you can choose a profile picture.", "microphonePermission": false }],
+      ["expo-location", { "locationWhenInUsePermission": "Allow CampusMate to use your location while you use the app." }]
     ],
     "experiments": { "typedRoutes": true, "reactCompiler": true }
   }

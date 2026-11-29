@@ -1,15 +1,17 @@
 import { useCallback, useState } from "react";
-import { Alert, Image, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Image, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Colors, Spacing, BorderRadius } from "@/constants/theme";
 import Header from "@/components/Header";
 import CustomButton from "@/components/CustomButton";
-import { pickProfileImage } from "@/services/device";
+import { getCurrentLocation, pickProfileImage } from "@/services/device";
 import { loadProfileImage, saveProfileImage } from "@/services/profileStorage";
 
 export default function ProfileScreen() {
   const [image, setImage] = useState<string | null>(null);
+  const [location, setLocation] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   useFocusEffect(useCallback(() => { loadProfileImage().then(setImage); }, []));
 
   async function handlePickImage() {
@@ -24,6 +26,18 @@ export default function ProfileScreen() {
     }
   }
 
+  async function handleLocation() {
+    try {
+      setLoading(true);
+      const coords = await getCurrentLocation();
+      setLocation(`${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`);
+    } catch (error) {
+      Alert.alert("Location unavailable", error instanceof Error ? error.message : "Try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <Header title="Profile" subtitle="Your CampusMate account" />
@@ -33,6 +47,12 @@ export default function ProfileScreen() {
           <Text style={styles.name}>CampusMate Student</Text>
           <Text style={styles.email}>student@campus.edu</Text>
           <CustomButton title="Choose Profile Picture" onPress={handlePickImage} />
+        </View>
+        <View style={styles.featureCard}>
+          <Text style={styles.featureTitle}>Device location</Text>
+          <CustomButton title="Get Current Location" onPress={handleLocation} />
+          {loading && <ActivityIndicator color={Colors.light.primary} />}
+          {location && <Text style={styles.location}>Coordinates: {location}</Text>}
         </View>
       </View>
     </SafeAreaView>
@@ -48,4 +68,7 @@ const styles = StyleSheet.create({
   avatarText: { fontSize: 40 },
   name: { fontSize: 22, fontWeight: "bold", color: Colors.light.text },
   email: { fontSize: 14, color: Colors.light.textSecondary },
+  featureCard: { marginTop: Spacing.md, backgroundColor: Colors.light.card, borderRadius: BorderRadius.md, padding: Spacing.md, gap: Spacing.sm },
+  featureTitle: { fontSize: 18, fontWeight: "600", color: Colors.light.text },
+  location: { color: Colors.light.textSecondary },
 });
