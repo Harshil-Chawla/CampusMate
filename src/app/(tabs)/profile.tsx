@@ -8,6 +8,8 @@ import {
   Alert,
   ActivityIndicator,
   Switch,
+  Modal,
+  TouchableOpacity,
 } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -34,6 +36,8 @@ export default function ProfileScreen() {
   const [image, setImage] = useState<string | null>(null);
   const [location, setLocation] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // ─── Image preview before confirming save ─────────────────
+  const [previewUri, setPreviewUri] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -46,12 +50,23 @@ export default function ProfileScreen() {
     try {
       const uri = await pickProfileImage();
       if (uri) {
-        await saveProfileImage(uri);
-        setImage(uri);
+        // Show preview — don't save yet
+        setPreviewUri(uri);
       }
     } catch {
       Alert.alert("Error", "Unable to select an image.");
     }
+  }
+
+  async function handleConfirmImage() {
+    if (!previewUri) return;
+    await saveProfileImage(previewUri);
+    setImage(previewUri);
+    setPreviewUri(null);
+  }
+
+  function handleDiscardImage() {
+    setPreviewUri(null);
   }
 
   async function handleLocation() {
@@ -183,6 +198,43 @@ export default function ProfileScreen() {
           />
         </View>
       </ScrollView>
+
+      {/* Image Preview Modal — shown before saving */}
+      <Modal
+        visible={previewUri !== null}
+        animationType="slide"
+        transparent
+        onRequestClose={handleDiscardImage}
+      >
+        <View style={styles.previewOverlay}>
+          <View style={[styles.previewCard, { backgroundColor: colors.card }]}>
+            <Text style={[styles.previewTitle, { color: colors.text }]}>
+              Use this photo?
+            </Text>
+            {previewUri && (
+              <Image source={{ uri: previewUri }} style={styles.previewImage} />
+            )}
+            <View style={styles.previewButtons}>
+              <TouchableOpacity
+                style={[styles.previewBtn, { backgroundColor: colors.border }]}
+                onPress={handleDiscardImage}
+              >
+                <Text style={[styles.previewBtnText, { color: colors.text }]}>
+                  Choose Again
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.previewBtn, { backgroundColor: colors.primary }]}
+                onPress={handleConfirmImage}
+              >
+                <Text style={[styles.previewBtnText, { color: "#ffffff" }]}>
+                  Use Photo
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -274,4 +326,44 @@ const styles = StyleSheet.create({
   appearanceTitle: { fontSize: 17, fontWeight: "700" },
   appearanceRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: Spacing.md },
   platformCardContainer: { marginHorizontal: Spacing.md },
+  // ─── Image preview modal ───────────────────────────────────
+  previewOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.6)",
+    justifyContent: "flex-end",
+  },
+  previewCard: {
+    borderTopLeftRadius: BorderRadius.xl,
+    borderTopRightRadius: BorderRadius.xl,
+    padding: Spacing.lg,
+    paddingBottom: Spacing.xxl,
+    alignItems: "center",
+    gap: Spacing.md,
+  },
+  previewTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+  },
+  previewImage: {
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+  },
+  previewButtons: {
+    flexDirection: "row",
+    gap: Spacing.md,
+    marginTop: Spacing.sm,
+    width: "100%",
+  },
+  previewBtn: {
+    flex: 1,
+    paddingVertical: Spacing.sm + 4,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.md,
+    alignItems: "center",
+  },
+  previewBtnText: {
+    fontSize: 15,
+    fontWeight: "600",
+  },
 });
