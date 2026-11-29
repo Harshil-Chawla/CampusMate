@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Colors, Spacing, BorderRadius } from "@/constants/theme";
 import Header from "@/components/Header";
 import CustomButton from "@/components/CustomButton";
-import { getCurrentLocation, pickProfileImage } from "@/services/device";
+import { getCurrentLocation, pickProfileImage, scheduleTaskReminder } from "@/services/device";
 import { loadLocation, loadProfileImage, saveLocation, saveProfileImage } from "@/services/profileStorage";
 
 export default function ProfileScreen() {
@@ -43,6 +43,15 @@ export default function ProfileScreen() {
     }
   }
 
+  async function handleReminder() {
+    try {
+      await scheduleTaskReminder("Test your CampusMate reminder!");
+      Alert.alert("Reminder scheduled", "You should receive a notification in about 10 seconds.");
+    } catch (error) {
+      Alert.alert("Reminder unavailable", error instanceof Error ? error.message : "Try again.");
+    }
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <Header title="Profile" subtitle="Your CampusMate account" />
@@ -58,6 +67,10 @@ export default function ProfileScreen() {
           <CustomButton title="Get Current Location" onPress={handleLocation} />
           {loading && <ActivityIndicator color={Colors.light.primary} />}
           {location && <Text style={styles.location}>Coordinates: {location}</Text>}
+        </View>
+        <View style={styles.featureCard}>
+          <Text style={styles.featureTitle}>Notifications</Text>
+          <CustomButton title="Test Task Reminder" onPress={handleReminder} />
         </View>
       </View>
     </SafeAreaView>

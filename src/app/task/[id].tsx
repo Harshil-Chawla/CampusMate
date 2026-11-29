@@ -4,7 +4,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, Stack, useFocusEffect } from "expo-router";
 import { Colors, Spacing, BorderRadius } from "@/constants/theme";
 import CustomButton from "@/components/CustomButton";
+import TaskReminderButton from "@/components/TaskReminderButton";
 import { Task, getTasks, toggleTask, deleteTask } from "@/services/storage";
+import { taskCompletedHaptic } from "@/services/device";
 
 export default function TaskDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -22,9 +24,14 @@ export default function TaskDetailScreen() {
 
   async function handleToggle() {
     if (!task) return;
+    const wasCompleted = task.completed;
     const updated = await toggleTask(task.id);
     const found = updated.find((t) => t.id === task.id);
     setTask(found ?? null);
+
+    if (!wasCompleted) {
+      await taskCompletedHaptic();
+    }
   }
 
   async function handleDelete() {
@@ -75,6 +82,8 @@ export default function TaskDetailScreen() {
               </View>
 
               <View style={styles.actions}>
+                <TaskReminderButton title={task.title} />
+                <View style={{ height: Spacing.sm }} />
                 <CustomButton
                   title={task.completed ? "Mark Incomplete" : "Mark Complete"}
                   onPress={handleToggle}
