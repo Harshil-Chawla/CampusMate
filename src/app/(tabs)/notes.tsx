@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
@@ -167,7 +168,10 @@ export default function NotesScreen() {
           behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={styles.modalOverlay}
         >
-          <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
+          <ScrollView
+            contentContainerStyle={[styles.modalContent, { backgroundColor: colors.card }]}
+            keyboardShouldPersistTaps="handled"
+          >
             <Text style={[styles.modalTitle, { color: colors.text }]}>
               {editingNote ? "Edit Note" : "New Note"}
             </Text>
@@ -211,7 +215,7 @@ export default function NotesScreen() {
                 variant="primary"
               />
             </View>
-          </View>
+          </ScrollView>
         </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>

@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
@@ -146,7 +147,10 @@ export default function TasksScreen() {
           behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={styles.modalOverlay}
         >
-          <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
+          <ScrollView
+            contentContainerStyle={[styles.modalContent, { backgroundColor: colors.card }]}
+            keyboardShouldPersistTaps="handled"
+          >
             <Text style={[styles.modalTitle, { color: colors.text }]}>New Task</Text>
 
             <Text style={[styles.inputLabel, { color: colors.text }]}>Task Title</Text>
@@ -194,7 +198,7 @@ export default function TasksScreen() {
               <View style={{ width: Spacing.sm }} />
               <CustomButton title="Add Task" onPress={handleAddTask} variant="primary" />
             </View>
-          </View>
+          </ScrollView>
         </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
