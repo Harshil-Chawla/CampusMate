@@ -46,7 +46,8 @@
           "locationWhenInUsePermission": "Allow CampusMate to use your location while you use the app."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,56 +1,51 @@
-# Welcome to your Expo app 👋
+# CampusMate
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+CampusMate is a student productivity app built with React Native, Expo, TypeScript, and Expo Router. It provides a simple place to organize coursework tasks, personal notes, and device-aware profile utilities.
 
-## Get started
+## Features
 
-1. Install dependencies
+- Dashboard with live task, completion, and note statistics
+- Task creation, completion, deletion, detail views, and local reminders
+- Notes creation, editing, deletion, and persistent storage
+- Profile image selection and saved last-known location
+- Local notifications, completion haptics, and permission recovery links
+- Persistent light and dark themes
+- Android hardware-back support for task details
+- Platform-specific card styling and keyboard-safe forms
 
-   ```bash
-   npm install
-   ```
+## Tech stack
 
-2. Start the app
+- React Native and Expo SDK 58
+- TypeScript
+- Expo Router
+- AsyncStorage
+- Expo Image Picker, Location, Notifications, and Haptics
 
-   ```bash
-   npx expo start
-   ```
+## Project structure
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+src/
+├── app/          # Expo Router screens and layouts
+├── components/   # Reusable UI components
+├── constants/    # Theme tokens
+├── context/      # Theme provider
+├── hooks/        # Platform behavior hooks
+└── services/     # Storage and device APIs
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Run locally
 
-### Other setup steps
+```sh
+git clone https://github.com/Harshil-Chawla/CampusMate.git
+cd CampusMate
+npm install
+npx expo start
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Scan the development-server QR code with Expo Go on a physical device. Keep the device and computer on the same Wi-Fi network; if that is not possible, use `npx expo start --tunnel`.
 
-## Learn more
+## Device permissions and local data
 
-To learn more about developing your project with Expo, look at the following resources:
+CampusMate requests photo-library, foreground-location, and notification permissions only when you use the related feature. Tasks, notes, theme preference, profile image URI, and last requested location are stored locally with AsyncStorage.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+See [the device API checklist](docs/device-api-testing.md) before marking a device build as verified.
